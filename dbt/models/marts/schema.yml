@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: mart_daily_revenue
+    description: "Receita diária agregada por status de pedido"
+    columns:
+      - name: order_day
+        description: "Data de referência"
+        tests:
+          - not_null
+          - unique
+
+      - name: daily_revenue
+        description: "Soma do order_total para pedidos 'completed'"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 10000000
+
+      - name: transaction_count
+        description: "Número de pedidos completed no dia"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 1
+              max_value: 10000
+
+  - name: mart_order_items_enriched
+    description: "Itens de pedido enriquecidos com dados do pedido pai"
+    columns:
+      - name: order_id
+        tests:
+          - not_null
+      - name: item_total
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 1000000

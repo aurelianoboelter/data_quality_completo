@@ -1,0 +1,31 @@
+[project]
+name = "lab-data-quality"
+version = "0.1.0"
+description = "Laboratório de qualidade de dados: Pandera, GE, Soda, dbt, pytest"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]   # pycodestyle + pyflakes + isort
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]             # linhas longas permitidas nos testes
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+markers = [
+    "integration: testes que precisam do banco Postgres",
+    "unit: testes sem dependências externas",
+]
+
+[tool.sqlfluff.core]
+dialect = "postgres"
+templater = "dbt"
+sql_file_exts = ".sql,.sql.j2"
+
+[tool.sqlfluff.templater.dbt]
+project_dir = "./dbt"

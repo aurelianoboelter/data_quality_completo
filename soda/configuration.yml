@@ -1,0 +1,15 @@
+# Soda Core — configuração da conexão com Postgres
+# As credenciais são lidas de variáveis de ambiente (não commite senhas aqui!)
+#
+# Para usar:
+#   export PGHOST=localhost PGPORT=5432 PGDATABASE=dq_lab PGUSER=dq_user PGPASSWORD=dq_pass
+#   soda scan -d my_postgres -c soda/configuration.yml soda/checks/orders_checks.yml
+
+data_source my_postgres:
+  type: postgres
+  host: ${PGHOST}
+  port: ${PGPORT}
+  database: ${PGDATABASE}
+  username: ${PGUSER}
+  password: ${PGPASSWORD}
+  schema: public

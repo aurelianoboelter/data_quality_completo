@@ -1,0 +1,17 @@
+repos:
+  # ─── Ruff: linting + formatação Python ───────────────────────────────────
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.9
+    hooks:
+      - id: ruff
+        args: ["check", "src", "tests", "schemas", "scripts"]
+      - id: ruff-format
+
+  # ─── SQLFluff: lint dos arquivos SQL do dbt ──────────────────────────────
+  - repo: https://github.com/sqlfluff/sqlfluff
+    rev: 3.0.7
+    hooks:
+      - id: sqlfluff-lint
+        args: ["dbt/models", "dbt/tests"]
+        # Se sqlfluff-lint travar muito, substitua por:
+        # args: ["dbt/models", "dbt/tests", "--processes", "1"]

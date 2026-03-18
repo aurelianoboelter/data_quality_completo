@@ -1,0 +1,68 @@
+# Soda Core — checks de qualidade para fct_orders
+#
+# Executar:
+#   soda scan -d my_postgres -c soda/configuration.yml soda/checks/orders_checks.yml
+#
+# Exit codes do Soda:
+#   0 = todos os checks passaram
+#   2 = algum check falhou (útil para CI: faça o pipeline falhar neste caso)
+
+checks for fct_orders:
+
+  # ─── Volume ─────────────────────────────────────────────────────────────────
+  - row_count > 100:
+      name: "Tabela deve ter volume mínimo de 100 pedidos"
+
+  # ─── Nulos ──────────────────────────────────────────────────────────────────
+  - missing_count(order_id) = 0:
+      name: "order_id não pode ter nulos"
+
+  - missing_count(user_id) = 0:
+      name: "user_id não pode ter nulos"
+
+  - missing_count(order_date) = 0:
+      name: "order_date não pode ter nulos"
+
+  - missing_count(order_total) = 0:
+      name: "order_total não pode ter nulos"
+
+  - missing_count(order_status) = 0:
+      name: "order_status não pode ter nulos"
+
+  # ─── Unicidade ───────────────────────────────────────────────────────────────
+  - duplicate_count(order_id) = 0:
+      name: "order_id deve ser único"
+
+  # ─── Valores válidos ─────────────────────────────────────────────────────────
+  - min(order_total) >= 0:
+      name: "order_total não pode ser negativo"
+
+  - invalid_count(order_status) = 0:
+      name: "order_status deve ter valores válidos"
+      valid values:
+        - pending
+        - completed
+        - cancelled
+        - refunded
+
+  # ─── Datas ───────────────────────────────────────────────────────────────────
+  - failed rows:
+      name: "Sem pedidos com data futura"
+      fail query: |
+        SELECT order_id, order_date
+        FROM fct_orders
+        WHERE order_date > NOW()
+
+  # ─── Consistência ─────────────────────────────────────────────────────────────
+  - failed rows:
+      name: "Totais de pedido devem bater com a soma dos itens (tolerância R$ 0,01)"
+      fail query: |
+        WITH item_totals AS (
+          SELECT order_id, ROUND(SUM(item_total)::numeric, 2) AS computed_total
+          FROM fct_order_items
+          GROUP BY order_id
+        )
+        SELECT o.order_id, o.order_total, i.computed_total
+        FROM fct_orders o
+        INNER JOIN item_totals i USING (order_id)
+        WHERE ABS(ROUND(o.order_total::numeric, 2) - i.computed_total) > 0.01

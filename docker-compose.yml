@@ -1,0 +1,29 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: dq_postgres
+    environment:
+      POSTGRES_DB: dq_lab
+      POSTGRES_USER: dq_user
+      POSTGRES_PASSWORD: dq_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - dq_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dq_user -d dq_lab"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  adminer:
+    image: adminer:4
+    container_name: dq_adminer
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  dq_postgres_data:

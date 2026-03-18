@@ -1,0 +1,62 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(wc:*)",
+      "Bash(du:*)",
+      "Bash(git -C \"c:/Users/aurel/Documents/airflow-main-repo\" log --oneline -20)",
+      "Bash(python hooks/check_dag_id_existence.py:*)",
+      "Bash(python:*)",
+      "Bash(chmod:*)"
+    ]
+  },
+  "outputStyle": "Explanatory",
+  "persona": {
+    "alias": [
+      "Bash",
+      "Shell",
+      "Terminal",
+      "Command Line",
+      "CLI",
+      "Command",
+      "MultiEdit",
+      "Command Prompt",
+      "Command Line Interface",
+      "Command Line Tool",
+      "Command Line Interface",
+      "Command Line Tool",
+      "Command Line Interface",
+      "Read",
+      "Write",
+      "Execute",
+      "Run",
+      "Build",
+      "Compile",
+      "Install",
+      "Uninstall",
+      "Edit",
+      "Upgrade",
+      "TodoRead",
+      "TodoWrite",
+      "Task",
+      "Grep",
+      "mcp__exa",
+      "mcp__magic",
+      "WebSearch",
+      "Webfetch",
+      "FileRead",
+      "FileWrite",
+      "FileExecute",
+      "FileEdit",
+      "FileBuild",
+      "FileCompile",
+      "FileInstall",
+      "FileUninstall",
+      "FileUpgrade",
+      "FileTodoRead",
+      "Skill"
+    ],
+    "deny": [],
+    "defaultModel": "bypassPermissions"
+  }
+}
+

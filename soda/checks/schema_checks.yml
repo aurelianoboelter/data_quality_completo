@@ -1,0 +1,36 @@
+# Soda Core — checks de schema (colunas esperadas e tipos)
+#
+# Executar:
+#   soda scan -d my_postgres -c soda/configuration.yml soda/checks/schema_checks.yml
+
+checks for fct_orders:
+  - schema:
+      name: "Schema de fct_orders deve ter as colunas esperadas"
+      fail:
+        when required column missing:
+          - order_id
+          - user_id
+          - order_date
+          - order_total
+          - order_status
+        when wrong column type:
+          order_total: double precision
+
+checks for stg_users:
+  - schema:
+      name: "Schema de stg_users deve ter as colunas esperadas"
+      fail:
+        when required column missing:
+          - user_id
+          - email
+          - created_at
+
+checks for fct_order_items:
+  - schema:
+      name: "Schema de fct_order_items deve ter as colunas esperadas"
+      fail:
+        when required column missing:
+          - order_id
+          - item_price
+          - quantity
+          - item_total

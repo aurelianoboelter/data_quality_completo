@@ -1,0 +1,66 @@
+name: Data Quality — Soda Scan (agendado)
+
+# Executa todo dia às 7h UTC (4h de Brasília) — simula monitoramento contínuo
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:  # permite rodar manualmente pela interface do GitHub
+
+jobs:
+  soda-scan:
+    name: Soda Core — Checks de Qualidade
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: dq_lab
+          POSTGRES_USER: dq_user
+          POSTGRES_PASSWORD: dq_pass
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dq_user -d dq_lab"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      DB_URL: postgresql+psycopg2://dq_user:dq_pass@localhost:5432/dq_lab
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGDATABASE: dq_lab
+      PGUSER: dq_user
+      PGPASSWORD: dq_pass
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install sqlalchemy psycopg2-binary pandas soda-core-postgres
+
+      - name: Seed do banco
+        run: python scripts/seed_db.py
+
+      - name: Soda scan — checks de schema
+        run: |
+          soda scan \
+            -d my_postgres \
+            -c soda/configuration.yml \
+            soda/checks/schema_checks.yml
+
+      - name: Soda scan — checks de qualidade
+        run: |
+          soda scan \
+            -d my_postgres \
+            -c soda/configuration.yml \
+            soda/checks/orders_checks.yml

@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: "Pedidos limpos e padronizados vindos de fct_orders"
+    columns:
+      - name: order_id
+        description: "Identificador único do pedido"
+        tests:
+          - unique
+          - not_null
+
+      - name: user_id
+        description: "Identificador do usuário que fez o pedido"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_users')
+              field: user_id
+
+      - name: order_date
+        description: "Data e hora do pedido"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: timestamp
+          - dbt_expectations.expect_column_max_to_be_between:
+              max_value: "{{ run_started_at.strftime('%Y-%m-%d') }}"
+              strictly: false
+
+      - name: order_total
+        description: "Valor total do pedido em reais"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 1000000
+              strictly: false
+
+      - name: order_status
+        description: "Status atual do pedido"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["pending", "completed", "cancelled", "refunded"]
+
+  - name: stg_users
+    description: "Usuários cadastrados"
+    columns:
+      - name: user_id
+        tests:
+          - unique
+          - not_null
+      - name: email
+        tests:
+          - not_null
+          - unique
